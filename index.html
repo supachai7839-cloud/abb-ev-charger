@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แคตตาล็อก & ใบประเมินราคาแพ็คเกจติดตั้งตู้ไฟ EV Charger | ABB Systems (Cloud Sync)</title>
+  <meta name="description" content="โบชัวร์และระบบประเมินราคาแพ็คเกจติดตั้งตู้ไฟฟ้าสำหรับ EV Charger ระบบ 1 เฟส และ 3 เฟส ซิงค์ข้อมูลออนไลน์ข้ามอุปกรณ์ด้วย Supabase">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Supabase JS Client via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <div class="brochure-container">
+    
+    <!-- Top Hero Header -->
+    <header class="brochure-header">
+      <div class="header-content">
+        <div class="header-title-group">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+            <div class="brand-badge" style="margin-bottom: 0;">
+              <span class="abb-tag">ABB</span>
+              <span>ELECTRICAL INSTALLATION CATALOGUE</span>
+            </div>
+            <!-- Cloud Sync Status Indicator -->
+            <div id="syncStatusPill" class="sync-status-pill" onclick="openCloudSettingsModal()" title="คลิกเพื่อตั้งค่าการเชื่อมต่อ Supabase Cloud">
+              <span id="syncDot" class="status-dot offline"></span>
+              <span id="syncStatusText">กำลังตรวจสอบ Cloud...</span>
+            </div>
+          </div>
+          <h1>แพ็คเกจอุปกรณ์ติดตั้งตู้ไฟ EV Charger</h1>
+          <p class="header-subtitle">
+            มาตรฐานความปลอดภัยระดับสากล IEC 60898 / IEC 61008 และ มอก. | ซิงค์ข้อมูลการประเมินราคาข้ามทุกอุปกรณ์แบบเรียลไทม์
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <button id="openSettingsBtn" class="btn btn-outline-white" onclick="openCloudSettingsModal()" title="ตั้งค่าเชื่อมต่อฐานข้อมูล Supabase">
+            <span>⚙️</span> ตั้งค่า Cloud
+          </button>
+          <button id="printAllBtn" class="btn btn-primary" title="พิมพ์เป็น PDF หรือกระดาษ A4 ทุกแพ็คเกจ">
+            <span>🖨️</span> พิมพ์โบชัวร์ (A4)
+          </button>
+          <button id="printCurrentBtn" class="btn btn-outline-white" title="พิมพ์เฉพาะหน้าที่เปิดอยู่">
+            <span>📄</span> พิมพ์หน้านี้
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Features Banner Strip -->
+    <section class="features-strip">
+      <div class="feature-pill">
+        <div class="pill-icon">⚡</div>
+        <div>
+          <div class="pill-title">4 แพ็คเกจครบวงจร</div>
+          <div class="pill-desc">รองรับทั้งวงจรที่ 1, วงจรที่ 2 (1 เฟส และ 3 เฟส)</div>
+        </div>
+      </div>
+      <div class="feature-pill">
+        <div class="pill-icon">🛡️</div>
+        <div>
+          <div class="pill-title">RCCB Type A ปลอดภัยสูง</div>
+          <div class="pill-desc">ตัดไฟรั่ว 30mA ตรวจจับกระแสไฟ AC/DC จาก EV</div>
+        </div>
+      </div>
+      <div class="feature-pill">
+        <div class="pill-icon">🔄</div>
+        <div>
+          <div class="pill-title">ซิงค์ข้อมูลทุกอุปกรณ์</div>
+          <div class="pill-desc">บันทึกบนคอม เปิดดูและอัปเดตบนมือถือได้ทันที</div>
+        </div>
+      </div>
+      <div class="feature-pill">
+        <div class="pill-icon">🏢</div>
+        <div>
+          <div class="pill-title">ท่อร้อยสาย uPVC สีขาว</div>
+          <div class="pill-desc">ทนรังสี UV ไม่ลามไฟ พร้อมอุปกรณ์ยึดครบชุด</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs Bar -->
+    <nav class="nav-tab-container" aria-label="Package Tabs">
+      <button class="nav-tab active" data-target="overview">
+        <span>📊 ภาพรวม & เปรียบเทียบ</span>
+        <span class="tab-sub">Overview & Matrix</span>
+      </button>
+      <button class="nav-tab" data-target="pkg1_1p">
+        <span>⚡ วงจรที่ 1 / 1 เฟส</span>
+        <span class="tab-sub">ราคาวางบิล 4,200 บ.</span>
+      </button>
+      <button class="nav-tab" data-target="pkg1_3p">
+        <span>⚡ วงจรที่ 1 / 3 เฟส</span>
+        <span class="tab-sub">ราคาวางบิล 10,000 บ.</span>
+      </button>
+      <button class="nav-tab" data-target="pkg2_1p">
+        <span>🔌 วงจรที่ 2 / 1 เฟส</span>
+        <span class="tab-sub">ชำระหน้างาน 10,000 บ.</span>
+      </button>
+      <button class="nav-tab" data-target="pkg2_3p">
+        <span>🔌 วงจรที่ 2 / 3 เฟส</span>
+        <span class="tab-sub">ชำระหน้างาน 16,000 บ.</span>
+      </button>
+      <button class="nav-tab" data-target="history">
+        <span>📁 ประวัติใบเสนอราคา</span>
+        <span class="tab-sub" id="historyTabBadge">Cloud Sync (0)</span>
+      </button>
+    </nav>
+
+    <!-- Overview Section (4 Cards) -->
+    <main id="overviewSection" class="overview-section">
+      <div id="overviewGrid" style="display: contents;">
+        <!-- Populated via app.js -->
+      </div>
+    </main>
+
+    <!-- Comparison Table (In Overview Mode) -->
+    <section id="comparisonTableContainer">
+      <!-- Populated via app.js -->
+    </section>
+
+    <!-- Detailed Single Package Views Container -->
+    <section id="detailedPackagesContainer">
+      <!-- Populated dynamically via app.js (4 Views) -->
+    </section>
+
+    <!-- Saved Estimates History Section (Tab: history) -->
+    <section id="historySection" class="history-section" style="display: none;">
+      <div class="history-header">
+        <div>
+          <h3 class="section-title">📁 ประวัติการประเมินราคา & ใบเสนอราคาออนไลน์ (Cloud Estimates)</h3>
+          <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">
+            ข้อมูลเชื่อมโยงเรียลไทม์ผ่าน Supabase — บันทึกบนคอมพิวเตอร์ หรือมือถือ จะซิงค์ข้อมูลตรงกันทันที
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <input type="text" id="historySearchInput" class="history-search-input" placeholder="🔍 ค้นหาชื่อลูกค้า, เบอร์โทร..." oninput="filterHistoryEstimates()">
+          <button class="btn btn-primary btn-sm" onclick="refreshHistoryData()">🔄 รีเฟรช</button>
+        </div>
+      </div>
+
+      <div id="estimatesGrid" class="estimates-grid">
+        <!-- Populated dynamically via app.js -->
+      </div>
+    </section>
+
+    <!-- Interactive Cost Estimator & Quotation Generator Panel -->
+    <section class="calculator-panel" id="calculatorSection">
+      <div class="calc-header">
+        <div>
+          <h3 class="calc-title">💡 เครื่องคำนวณประเมินราคา & สร้างใบเสนอราคา (Estimator & Quotation)</h3>
+          <p class="calc-subtitle">คำนวณค่าแพ็คเกจพร้อมรายการอุปกรณ์ส่วนเกินหน้างาน และบันทึกซิงค์ขึ้น Cloud ทันที</p>
+        </div>
+      </div>
+
+      <!-- Customer Details Form -->
+      <div class="quotation-form-section">
+        <div class="quotation-form-title">
+          <span>👤</span> ข้อมูลลูกค้า / สถานที่ติดตั้งหน้างาน (สำหรับออกใบเสนอราคา)
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="custName">ชื่อลูกค้า / โครงการ:</label>
+            <input type="text" id="custName" placeholder="เช่น คุณสมชาย (บ้านเดี่ยว)">
+          </div>
+          <div class="form-group">
+            <label for="custPhone">เบอร์โทรศัพท์ติดต่อ:</label>
+            <input type="text" id="custPhone" placeholder="เช่น 081-xxx-xxxx">
+          </div>
+          <div class="form-group">
+            <label for="custAddress">สถานที่ติดตั้ง / บ้านเลขที่:</label>
+            <input type="text" id="custAddress" placeholder="เช่น 99/9 หมู่บ้าน... ซอย...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculation Inputs -->
+      <div class="calc-grid">
+        <div class="calc-input-card">
+          <label class="calc-label" for="calcPackageSelect">เลือกแพ็คเกจติดตั้ง:</label>
+          <select id="calcPackageSelect" class="calc-select">
+            <!-- Populated via app.js -->
+          </select>
+        </div>
+
+        <div class="calc-input-card">
+          <label class="calc-label" for="calcExtraMeters">ระยะสายเกินแพ็คเกจ (เมตร):</label>
+          <div class="calc-input-group">
+            <input type="number" id="calcExtraMeters" class="calc-input" min="0" step="1" value="0" placeholder="0">
+            <span class="calc-unit">เมตร</span>
+          </div>
+        </div>
+
+        <div class="calc-input-card">
+          <label class="calc-label" for="calcGroundRod">แท่งกราวด์ (Ground Rod):</label>
+          <select id="calcGroundRod" class="calc-select">
+            <option value="none">ไม่เพิ่ม (บ้านลูกค้ามีกราวด์แล้ว)</option>
+            <option value="2.4">แท่งกราวด์ 5/8 นิ้ว ยาว 2.4 ม. (+1,080 บ.)</option>
+            <option value="3.0">แท่งกราวด์ 5/8 นิ้ว ยาว 3.0 ม. (+1,300 บ.)</option>
+          </select>
+        </div>
+
+        <div class="calc-input-card" style="display: flex; flex-direction: column; justify-content: center;">
+          <label class="calc-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <input type="checkbox" id="calcEmergencySocket" style="width: 20px; height: 20px; accent-color: #38bdf8;">
+            <span>เพิ่มปลั๊กฉุกเฉินพร้อม RCBO (+1,500 บ.)</span>
+          </label>
+          <span style="font-size: 11.5px; color: #bae6fd; margin-top: 4px; padding-left: 30px;">ระยะเดินสายไม่เกิน 3 เมตร</span>
+        </div>
+      </div>
+
+      <!-- Notes Field -->
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label style="color: #bae6fd; font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px;" for="custNotes">หมายเหตุ / รายละเอียดเพิ่มเติมหน้างาน:</label>
+        <input type="text" id="custNotes" style="width: 100%; background: #ffffff; border: none; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-family: 'Sarabun', sans-serif; color: var(--text-main); outline: none;" placeholder="เช่น หน้างานเจาะผนังปูน 1 จุด, นัดติดตั้งวันเสาร์">
+      </div>
+
+      <div class="calc-summary-box">
+        <div id="calcBreakdown" style="flex: 1; min-width: 280px;">
+          <!-- Live Breakdown populated via app.js -->
+        </div>
+        <div style="text-align: right;">
+          <div class="calc-total-label">ยอดประเมินรวมทั้งสิ้น (Estimated Total)</div>
+          <div id="calcTotalDisplay" class="calc-total-amount">฿0 บาท</div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="calc-action-buttons">
+        <button id="saveEstimateBtn" class="btn btn-accent" onclick="handleSaveEstimate()">
+          <span>💾</span> บันทึกใบเสนอราคา (Sync Cloud)
+        </button>
+        <button id="previewQuotationBtn" class="btn btn-primary" onclick="handlePreviewQuotation()">
+          <span>📄</span> ดู / พิมพ์ใบเสนอราคา (Quotation)
+        </button>
+        <button id="resetFormBtn" class="btn btn-outline-white" onclick="resetEstimatorForm()">
+          <span>🔄</span> ล้างฟอร์ม
+        </button>
+      </div>
+    </section>
+
+    <!-- General Terms & Footer -->
+    <footer class="brochure-footer">
+      <h4 class="terms-header">เงื่อนไขและข้อกำหนดมาตรฐาน</h4>
+      <ul class="terms-list">
+        <li>ราคานี้รวมค่าอุปกรณ์มาตรฐานตามที่ระบุในแต่ละแพ็คเกจ ความยาวสายไฟฟ้า THW และท่อร้อยสายไฟมาตรฐาน 15 เมตร</li>
+        <li>กรณีระยะหน้างานเกินกว่า 15 เมตร จะคิดค่าใช้จ่ายตามอัตราค่าสายไฟและท่อส่วนเกินที่ระบุในรายการเพิ่มเติม</li>
+        <li>อุปกรณ์เบรกเกอร์และตู้คอนซูมเมอร์ทุกชิ้นเป็นผลิตภัณฑ์มาตรฐานสากล IEC 60898, IEC 61008 และ มอก.</li>
+        <li>การรับประกันงานติดตั้งและคุณภาพอุปกรณ์เป็นไปตามเงื่อนไขที่ทางบริษัทฯ กำหนด</li>
+      </ul>
+
+      <div class="footer-credits">
+        <div>ABB Electrical Installation Brochure • Multi-Device Cloud Realtime Sync Edition</div>
+        <div>ขับเคลื่อนด้วย Supabase Database & Cloudflare Pages</div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div id="imageModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 id="modalTitle" class="modal-title">รูปภาพอุปกรณ์</h4>
+        <button id="modalCloseBtn" class="modal-close-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalImg" src="" alt="ภาพขยายอุปกรณ์">
+        <div id="modalDesc" class="modal-caption"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase Cloud Settings Modal -->
+  <div id="cloudSettingsModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-content" style="max-width: 620px;">
+      <div class="modal-header">
+        <h4 class="modal-title">⚙️ ตั้งค่าเชื่อมต่อ Supabase Cloud Database</h4>
+        <button class="modal-close-btn" onclick="closeCloudSettingsModal()">✕</button>
+      </div>
+      <div class="modal-body" style="align-items: stretch; padding: 24px;">
+        <div class="setting-step-box">
+          <div class="setting-step-title">
+            <span>📌</span> ขั้นตอนง่ายๆ ในการเชื่อมต่อ Cloud (1 นาที)
+          </div>
+          <ol style="padding-left: 20px; line-height: 1.6; color: var(--text-body);">
+            <li>ไปที่ <a href="https://supabase.com" target="_blank" style="font-weight: 700; text-decoration: underline;">Supabase.com</a> แล้วเปิดโปรเจกต์ของคุณ</li>
+            <li>ไปที่เมนู <strong>Project Settings > API</strong> แล้วคัดลอก <strong>Project URL</strong> และ <strong>anon public key</strong> มาใส่ด้านล่าง</li>
+            <li>ไปที่เมนู <strong>SQL Editor</strong> บน Supabase แล้วนำโค้ดในไฟล์ <code>supabase_schema.sql</code> ไปกด Run เพียงครั้งเดียว</li>
+          </ol>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label style="font-size: 13px; font-weight: 700; color: var(--primary-900); display: block; margin-bottom: 6px;">Supabase Project URL:</label>
+          <input type="text" id="supabaseUrlInput" style="width: 100%; border: 1.5px solid var(--border-light); border-radius: 8px; padding: 10px 14px; font-size: 14px;" placeholder="https://xxxxxxxxxxxx.supabase.co">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="font-size: 13px; font-weight: 700; color: var(--primary-900); display: block; margin-bottom: 6px;">Supabase Anon Public API Key:</label>
+          <input type="password" id="supabaseKeyInput" style="width: 100%; border: 1.5px solid var(--border-light); border-radius: 8px; padding: 10px 14px; font-size: 14px;" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button class="btn btn-outline-white" style="color: var(--primary-800); border-color: var(--border-light);" onclick="testSupabaseConnection()">
+            🔍 ทดสอบการเชื่อมต่อ
+          </button>
+          <button class="btn btn-primary" style="background: var(--primary-700); color: #fff;" onclick="saveSupabaseSettings()">
+            💾 บันทึกการตั้งค่า
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quotation Sheet Modal (Print Ready) -->
+  <div id="quotationModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h4 class="modal-title">📄 ใบเสนอราคา / รายงานการประเมินราคา</h4>
+        <button class="modal-close-btn" onclick="closeQuotationModal()">✕</button>
+      </div>
+      <div class="modal-body" style="padding: 24px; align-items: stretch;">
+        <div id="quotationPrintArea" class="quotation-sheet-preview">
+          <!-- Dynamic Quotation Content via app.js -->
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 16px;">
+          <button class="btn btn-primary" onclick="printQuotationSheet()">🖨️ สั่งพิมพ์ / บันทึก PDF</button>
+          <button class="btn btn-outline-white" style="color: var(--text-main); border-color: var(--border-light);" onclick="closeQuotationModal()">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Data and Application Scripts -->
+  <script src="brochure_data.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
